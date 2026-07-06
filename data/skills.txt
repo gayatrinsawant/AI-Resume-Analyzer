@@ -1,0 +1,35 @@
+Python
+Java
+JavaScript
+HTML
+CSS
+React
+React.js
+Node.js
+Express.js
+MongoDB
+MySQL
+Firebase
+Git
+GitHub
+Postman
+Tailwind CSS
+Bootstrap
+REST API
+RESTful APIs
+Machine Learning
+Deep Learning
+TensorFlow
+PyTorch
+Scikit-learn
+Pandas
+NumPy
+Docker
+Kubernetes
+AWS
+Azure
+Google Cloud
+Linux
+SQL
+C++
+C
