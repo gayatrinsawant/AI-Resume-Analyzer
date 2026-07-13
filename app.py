@@ -1,36 +1,86 @@
 import streamlit as st
+
 from utils.pdf_parser import extract_text_from_pdf
 from utils.skill_extractor import extract_skills
 from utils.ats_score import calculate_ats_score
 from utils.semantic_match import semantic_similarity
 from utils.resume_feedback import generate_feedback
 from utils.gemini_helper import analyze_resume
+from utils.interview_coach import generate_interview_questions
+from utils.cover_letter import generate_cover_letter
 
-# ----------------------------
+# =====================================================
 # Page Configuration
-# ----------------------------
+# =====================================================
 st.set_page_config(
     page_title="AI Resume Analyzer",
     page_icon="📄",
     layout="wide"
 )
 
-# ----------------------------
-# Title
-# ----------------------------
+# =====================================================
+# Sidebar
+# =====================================================
+with st.sidebar:
+
+    st.title("📄 AI Resume Analyzer")
+
+    st.markdown("---")
+
+    st.info("""
+### Features
+
+✅ ATS Resume Score
+
+✅ AI Semantic Match
+
+✅ Skill Analysis
+
+✅ Resume Feedback
+
+✅ AI Career Coach
+
+✅ AI Interview Coach
+
+✅ AI Cover Letter Generator
+""")
+
+    st.markdown("---")
+    
+# =====================================================
+# Main Title
+# =====================================================
 st.title("📄 AI Resume Analyzer & Interview Coach")
-st.write("Upload your resume and compare it with a job description using AI.")
+
+st.write(
+    """
+Upload your resume and compare it with a Job Description.
+
+This application provides:
+
+- 📊 ATS Resume Score
+- 🤖 AI Semantic Match
+- 🎯 Skill Analysis
+- 📈 Resume Feedback
+- 💼 AI Career Coach
+- 🎤 AI Interview Coach
+- 📝 AI Cover Letter Generator
+"""
+)
 
 st.divider()
 
-# ----------------------------
+# =====================================================
 # Resume Upload
-# ----------------------------
+# =====================================================
 uploaded_file = st.file_uploader(
     "📤 Upload Resume (PDF)",
     type=["pdf"]
 )
 
+# =====================================================
+# Main Application
+# =====================================================
 if uploaded_file is not None:
 
     st.success("✅ Resume uploaded successfully!")
@@ -39,6 +89,7 @@ if uploaded_file is not None:
     text = extract_text_from_pdf(uploaded_file)
 
     st.subheader("📄 Extracted Resume")
+
     st.text_area(
         "Resume Content",
         text,
@@ -47,115 +98,171 @@ if uploaded_file is not None:
 
     st.divider()
 
-    # ----------------------------
-    # Extract Skills
-    # ----------------------------
+    # =====================================================
+    # Skill Extraction
+    # =====================================================
     skills = extract_skills(text)
 
     st.subheader("🎯 Skills Found")
 
     if skills:
-        for skill in skills:
-            st.success(skill)
+
+        cols = st.columns(3)
+
+        for i, skill in enumerate(skills):
+            cols[i % 3].success(skill)
+
     else:
         st.warning("No skills detected.")
 
     st.divider()
 
-    # ----------------------------
+    # =====================================================
     # Job Description
-    # ----------------------------
-    st.subheader("💼 Job Description")
-
+    # =====================================================
     job_description = st.text_area(
-        "Paste the Job Description",
+        "💼 Paste Job Description",
         height=220
     )
 
-    # ----------------------------
-    # Analyze
-    # ----------------------------
+    # =====================================================
+    # Run Analysis
+    # =====================================================
     if job_description.strip():
 
-        # ATS Score
-        score, matched, missing = calculate_ats_score(
-            text,
-            job_description
-        )
+        tab1, tab2, tab3, tab4 = st.tabs([
+            "📄 Resume Analysis",
+            "🤖 AI Career Coach",
+            "🎤 Interview Coach",
+            "📝 Cover Letter"
+        ])
 
-        st.subheader("📊 ATS Resume Score")
-        st.progress(score / 100)
-        st.metric("ATS Score", f"{score}%")
+        # =====================================================
+        # Resume Analysis
+        # =====================================================
+        with tab1:
 
-        st.divider()
+            score, matched, missing = calculate_ats_score(
+                text,
+                job_description
+            )
 
-        # Semantic Match
-        similarity = semantic_similarity(
-            text,
-            job_description
-        )
+            st.subheader("📊 ATS Resume Score")
+            st.progress(score / 100)
+            st.metric("ATS Score", f"{score}%")
 
-        ai_score = round(similarity * 100, 2)
+            st.divider()
 
-        st.subheader("🤖 AI Semantic Match")
-        st.progress(similarity)
-        st.metric("AI Match", f"{ai_score}%")
+            similarity = semantic_similarity(
+                text,
+                job_description
+            )
 
-        st.divider()
+            ai_score = round(similarity * 100, 2)
 
-        # Matched Skills
-        st.subheader("✅ Matched Skills")
+            st.subheader("🤖 AI Semantic Match")
+            st.progress(similarity)
+            st.metric("AI Match", f"{ai_score}%")
 
-        if matched:
-            for skill in matched:
-                st.success(skill)
-        else:
-            st.warning("No matching skills found.")
+            st.divider()
 
-        # Missing Skills
-        st.subheader("❌ Missing Skills")
+            st.subheader("✅ Matched Skills")
 
-        if missing:
-            for skill in missing:
-                st.error(skill)
-        else:
-            st.success("No missing skills 🎉")
+            if matched:
+                for skill in matched:
+                    st.success(skill)
+            else:
+                st.warning("No matching skills found.")
 
-        st.divider()
+            st.subheader("❌ Missing Skills")
 
-        # Resume Feedback
-        strengths, improvements = generate_feedback(
-            text,
-            missing
-        )
+            if missing:
+                for skill in missing:
+                    st.error(skill)
+            else:
+                st.success("No missing skills 🎉")
 
-        st.subheader("📈 Resume Feedback")
+            st.divider()
 
-        col1, col2 = st.columns(2)
+            strengths, improvements = generate_feedback(
+                text,
+                missing
+            )
 
-        with col1:
-            st.success("Strengths")
+            st.subheader("📈 Resume Feedback")
 
-            for strength in strengths:
-                st.success(strength)
+            col1, col2 = st.columns(2)
 
-        with col2:
-            st.error("Areas to Improve")
+            with col1:
 
-            for improvement in improvements:
-                st.error(improvement)
+                st.markdown("### ✅ Strengths")
 
-        st.divider()
+                for strength in strengths:
+                    st.success(strength)
 
-        # Gemini AI
-        if st.button("🤖 Generate AI Feedback"):
+            with col2:
 
-            with st.spinner("Analyzing Resume with Gemini..."):
-                feedback = analyze_resume(
-                    text,
-                    job_description
-                )
+                st.markdown("### ⚠️ Areas to Improve")
+
+                for improvement in improvements:
+                    st.error(improvement)
+
+        # =====================================================
+        # AI Career Coach
+        # =====================================================
+        with tab2:
 
             st.subheader("🤖 AI Career Coach")
 
-            st.markdown(feedback)
+            if st.button("✨ Generate AI Feedback"):
+
+                with st.spinner("Analyzing Resume..."):
+
+                    feedback = analyze_resume(
+                        text,
+                        job_description
+                    )
+
+                st.success("Analysis Complete!")
+
+                st.markdown(feedback)
+
+        # =====================================================
+        # Interview Coach
+        # =====================================================
+        with tab3:
+
+            st.subheader("🎤 AI Interview Coach")
+
+            if st.button("🚀 Generate Interview Questions"):
+
+                with st.spinner("Generating Questions..."):
+
+                    questions = generate_interview_questions(
+                        text,
+                        job_description
+                    )
+
+                st.success("Interview Questions Generated!")
+
+                st.markdown(questions)
+
+        # =====================================================
+        # Cover Letter
+        # =====================================================
+        with tab4:
+
+            st.subheader("📝 AI Cover Letter Generator")
+
+            if st.button("📝 Generate Cover Letter"):
+
+                with st.spinner("Generating Cover Letter..."):
+
+                    letter = generate_cover_letter(
+                        text,
+                        job_description
+                    )
+
+                st.success("Cover Letter Generated!")
+
+                st.markdown(letter)
